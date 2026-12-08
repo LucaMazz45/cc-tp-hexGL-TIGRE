@@ -212,7 +212,7 @@ bkcore.hexgl.tracks.Cityscape = {
 			});
 
 			this.materials.bonusSpeed = new THREE.MeshBasicMaterial({
-				color: bkcore.hexgl.Palette.blue
+				color: bkcore.hexgl.Palette.ambre
 			});
 
 			this.materials.ship = new THREE.MeshBasicMaterial({
@@ -272,7 +272,7 @@ bkcore.hexgl.tracks.Cityscape = {
 			});
 
 			this.materials.bonusSpeed = new THREE.MeshBasicMaterial({
-				color: bkcore.hexgl.Palette.blue
+				color: bkcore.hexgl.Palette.ambre
 			});
 
 			this.materials.ship = bkcore.Utils.createNormalMaterial({
@@ -408,7 +408,7 @@ bkcore.hexgl.tracks.Cityscape = {
 		boosterSprite.mergeWith3D = false;
 		booster.add(boosterSprite);
 
-		var boosterLight = new THREE.PointLight(bkcore.hexgl.Palette.cyan, 4.0, 60);
+		var boosterLight = new THREE.PointLight(bkcore.hexgl.Palette.orTigre, 4.0, 60);
 		boosterLight.position.set(0, 0.665, -4);
 		
 		// desktop + quality low, mid or high
@@ -506,7 +506,7 @@ bkcore.hexgl.tracks.Cityscape = {
 			if(this.objects.components.shipControls.getShieldRatio() < 0.2)
 				this.objects.extras.vignetteColor.setHex(bkcore.hexgl.Palette.damage);
 			else
-				this.objects.extras.vignetteColor.setHex(bkcore.hexgl.Palette.violet);
+				this.objects.extras.vignetteColor.setHex(bkcore.hexgl.Palette.orTigre);
 		},
 		{
 			components: ctx.components,

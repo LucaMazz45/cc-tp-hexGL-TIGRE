@@ -2,6 +2,7 @@
 
 Document descriptif de l'état du dépôt `HexGL/` au moment de l'exploration. Il ne contient ni recommandation ni plan de correction.
 Les numéros de ligne renvoient aux fichiers tels qu'ils sont actuellement.
+Mis à jour après la personnalisation de l'écran d'accueil (identité Vendretigre) : voir `branding.js` et les sections concernées.
 
 ## 1. Stack et points d'entrée
 
@@ -12,25 +13,28 @@ Les numéros de ligne renvoient aux fichiers tels qu'ils sont actuellement.
 - Source **CoffeeScript** (`*.coffee`) compilée en JS et commitée à côté (`bkcore.coffee/**`, `launch.coffee` → `launch.js`). Les en-têtes indiquent CoffeeScript 1.4.0 (`Timer.js`) et 1.7.1 (`Utils.js`, `launch.js`).
 - Audio : Web Audio API (`bkcore/Audio.js`), fichiers `.ogg`.
 - Entrées : clavier, tactile, gamepad, orientation, Leap Motion (`libs/leap-0.4.1.min.js`).
-- Pas de serveur applicatif : un simple serveur de fichiers statiques suffit (le README cite `python -m SimpleHTTPServer`, commande Python 2). `.htaccess` ne déclare que des types MIME (`.webapp`, `.appcache`).
+- Pas de serveur applicatif : un simple serveur de fichiers statiques suffit (le README cite `python -m SimpleHTTPServer`, commande Python 2). `.htaccess` ne déclare que des types MIME (`.webapp`, `.appcache`). Serveur local utilisé : `python -m http.server 8000` depuis `HexGL/` (Python 3) ; `file://` bloque le chargement des textures.
 - Tests : **QUnit 2.26.0** local (`formation/tests/vendor/`), sans Node.js.
 
 ### Points d'entrée
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Page unique du jeu : menu, écrans `step-1` à `step-5`, crédits, chargement de tous les scripts dans l'ordre. |
-| `launch.js` (source : `launch.coffee`) | Script de lancement : options du menu, vérification WebGL, création de `bkcore.hexgl.HexGL`. |
-| `formation/tests/index.html` | Page des tests QUnit (charge uniquement `bkcore.coffee/Utils.js`). |
+| `branding.js` | Configuration unique de marque (nom, message d'accueil, logo, palette, libellés français du menu, message d'erreur WebGL) et fonctions qui l'appliquent. Exposé en global `window.HEXGL_BRANDING`, chargé en `<head>`. |
+| `launch.js` (source : `launch.coffee`) | Script de lancement : branding de l'accueil, options du menu, vérification WebGL, création de `bkcore.hexgl.HexGL`. |
+| `formation/tests/index.html` | Page des tests QUnit (charge `bkcore.coffee/Utils.js`, `bkcore.coffee/Timer.js`, `bkcore/hexgl/HexGL.js` et `branding.js`). |
 | `formation/tests/ci-chrome.bat` / `ci-chrome.sh` | Lancement headless des tests avec Chrome/Edge, codes de sortie 0/1/2. |
 | `libs/Editor.html` | Éditeur tiers (dossier `libs/Editor_files/`), non référencé par le jeu. |
 | `manifest.webapp`, `package.webapp`, `package.zip`, `cache.appcache` | Artefacts de packaging Firefox OS / appcache. |
 
 ## 2. Flux principal de lancement
 
-1. `index.html` charge, dans cet ordre : libs (Leap, Three, ShaderExtras, post-processing, Detector, Stats, DAT.GUI) → contrôleurs CoffeeScript (`Touch`, `Orientation`, `Gamepad`) → `Timer`, `ImageData`, `Utils` → `bkcore/threejs/{RenderManager,Shaders,Particles,Loader}.js` → `bkcore/Audio.js` → `bkcore/hexgl/{HUD,RaceData,ShipControls,ShipEffects,CameraChase,Gameplay}.js` → `tracks/Cityscape.js` → `HexGL.js` → `launch.js`.
+1. `index.html` charge `branding.js` en `<head>` : dès son exécution, il pose la palette en variables CSS `--brand-*` sur `<html>`. Il charge ensuite, en fin de `<body>` et dans cet ordre : libs (Leap, Three, ShaderExtras, post-processing, Detector, Stats, DAT.GUI) → contrôleurs CoffeeScript (`Touch`, `Orientation`, `Gamepad`) → `Timer`, `ImageData`, `Utils` → `bkcore/threejs/{RenderManager,Shaders,Particles,Loader}.js` → `bkcore/Audio.js` → `bkcore/hexgl/{HUD,RaceData,ShipControls,ShipEffects,CameraChase,Gameplay}.js` → `tracks/Cityscape.js` → `HexGL.js` → `launch.js`.
 2. `launch.js` :
+   - appelle `HEXGL_BRANDING.applyContent(document)` : remplit le nom (`#brand-name`), le message (`#brand-welcome`), `#start` et `#s-credits`, et pose le logo en `background-image` de `#title` ; si le logo ne se charge pas, `#brand-name` reçoit la classe `brand-name-fallback` (le nom devient visible) ;
+   - construit les options du menu à partir de `HEXGL_BRANDING.menu.options` (préfixe et liste de valeurs par option) ;
    - lit les paramètres d'URL `controlType`, `quality`, `hud`, `godmode` via `bkcore.Utils.getURLParameter` (défauts : clavier, qualité 3, HUD on, godmode off) et attache un clic cyclique sur chaque entrée du menu (`#s-controlType`, `#s-quality`, `#s-hud`, `#s-godmode`) ;
-   - teste WebGL (`canvas.getContext("webgl")`) ; sinon `#start` devient « WebGL is not supported! » et redirige vers `get.webgl.org` ;
+   - teste WebGL (`canvas.getContext("webgl")`) ; sinon `#start` affiche `HEXGL_BRANDING.errors.webgl` (français) et redirige vers `get.webgl.org` ;
    - `#start` → affiche `#step-2` (image d'aide `css/help-<controlType>.png`) ;
    - `#step-2` (clic) → `#step-3` (barre de progression) et appel de `init(...)`.
 3. `init()` crée `new bkcore.hexgl.HexGL({... track: 'Cityscape', difficulty: 0 ...})` (exposé en `window.hexGL`), puis `hexGL.load({onLoad, onError, onProgress})`.
@@ -41,6 +45,16 @@ Les numéros de ligne renvoient aux fichiers tels qu'ils sont actuellement.
 8. Écran de fin : `#step-5` ; un clic recharge la page (`window.location.reload()`). `Échap` appelle `HexGL.reset()` (relance la course).
 
 ## 3. Modules, fichiers et assets
+
+### Branding de l'écran d'accueil (`branding.js`, racine)
+Script global (pas de module) qui est le seul point de configuration de l'identité Vendretigre. Structure de `window.HEXGL_BRANDING` :
+- `name`, `welcomeMessage`, `logo` (`src`, `alt`), `errors.webgl` ;
+- `palette` : six couleurs `#RRGGBB` (`noirProfond`, `charbon`, `orTigre`, `ambre`, `ivoire`, `bronze`), exposées en variables CSS `--brand-<nom-en-kebab>` ;
+- `menu` : `start`, `credits`, et `options` (`controlType`, `quality`, `hud`, `godmode`) avec un `prefix` et une liste `values` ;
+- `ids` (identifiants des éléments de l'accueil) et `fallbackClass` ;
+- fonctions `applyPalette(root)` (exécutée au chargement du fichier) et `applyContent(doc, options)` (appelée par `launch.js`).
+
+Les règles de l'accueil de `css/multi.css` (`#global`, `#title`, `#brandtext`, `#brand-name`, `#brand-welcome`, `#menu`, `#start`) ne lisent que `var(--brand-*)`, sans valeur de repli.
 
 ### Code applicatif (`bkcore/`)
 | Fichier | Lignes | Rôle |
@@ -60,15 +74,16 @@ Les numéros de ligne renvoient aux fichiers tels qu'ils sont actuellement.
 | `Audio.js` | 141 | Wrapper Web Audio ; initialisé à l'inclusion du script (`bkcore.Audio.init()`). |
 
 ### Code CoffeeScript compilé (`bkcore.coffee/`)
-`Timer`, `Utils`, `ImageData`, `controllers/{Touch,Orientation,Gamepad}Controller`, `threejs/Particles` : chaque `.coffee` a son `.js` compilé voisin. `Utils.js` est le seul fichier de `bkcore.coffee/` référencé par les tests. `bkcore.coffee/tests.html` charge `Timer.js`, `ImageData.js` et `../libs/Three.r53.js` (seul usage de `Three.r53.js`).
+`Timer`, `Utils`, `ImageData`, `controllers/{Touch,Orientation,Gamepad}Controller`, `threejs/Particles` : chaque `.coffee` a son `.js` compilé voisin. `Utils.js` et `Timer.js` sont les fichiers de `bkcore.coffee/` référencés par les tests. `bkcore.coffee/tests.html` charge `Timer.js`, `ImageData.js` et `../libs/Three.r53.js` (seul usage de `Three.r53.js`).
 
 ### Assets
 - `textures/` (4,2 Mo) et `textures.full/` (5,3 Mo) : même arborescence, le README demande de permuter les deux dossiers pour les textures pleine taille. Contenu : vaisseau `feisar`, circuit `cityscape` (+ `scrapers1/2`, `start`), HUD, particules, skybox `dawnclouds`, `bonus/base`.
 - `geometries/` (1,3 Mo) : modèles Three.js JSON (`ships/feisar`, `tracks/cityscape/*`, `booster`, `bonus/base`, `tracks/edge/track.js`).
 - `audio/` (2,1 Mo) : `bg`, `boost`, `crash`, `destroyed`, `wind` (`.ogg`) + `LICENSE`.
 - `replays/cityscape-casual/bkcore.replay.json` (604 Ko) : tableau de lignes `[temps, x, y, z, qx, qy, qz, qw]`.
-- `css/` : `multi.css`, `fonts.css` (police `BebasNeueRegular`), images d'aide (`help-0..3.png`) et mobile, `title.png`, `bg.jpg`.
-- `formation/` : `identite/` (charte PDF + `logo.png` ACME), `tickets/company-event.md` (demande de personnalisation de l'écran d'accueil), `tests/`.
+- `css/` : `multi.css`, `fonts.css` (police `BebasNeueRegular`), images d'aide (`help-0..3.png`) et mobile, `logo-vendretigre.png` (copie de `formation/identite/logo.png` : PNG opaque RGB 1536×1024, fond noir pur, environ 1,1 Mo), `title.png` et `bg.jpg` (plus référencés par `index.html`, `multi.css`, `launch.js` ni `branding.js`).
+- `formation/` : `identite/` (charte graphique Vendretigre en PDF + `logo.png` ; `logoold.png` est un ancien logo), `tickets/company-event.md` (demande de personnalisation de l'écran d'accueil), `tests/`.
+- Périmètre du branding : seul l'écran d'accueil (`#step-1`) a l'identité Vendretigre et des textes français. L'aide aux commandes, le chargement, l'écran de fin et les crédits gardent l'apparence et l'anglais d'origine ; le titre d'onglet, les métadonnées et l'analytics sont inchangés.
 - Racine : icônes `icon_*.png`, `favicon.png`, `package.zip` (3,1 Mo).
 
 ## 4. Dépendances et zones legacy à risque
@@ -78,7 +93,7 @@ Les numéros de ligne renvoient aux fichiers tels qu'ils sont actuellement.
 - Bibliothèques tierces embarquées sans gestionnaire de paquets : Leap 0.4.1, DAT.GUI, Stats, Detector, jQuery 1.8 / Kinetic / Ace (dans `libs/Editor_files/`).
 - `libs/Three.dev.js` (utilisé) et `libs/Three.r53.js` (non utilisé par le jeu) coexistent.
 - Google Analytics (`ga.js`, `UA-26274524-4`) chargé depuis `index.html` ; métadonnées Open Graph, favicon et liens de partage pointant vers `hexgl.bkcore.com`, `twitter.com`, `facebook.com`.
-- Compilation CoffeeScript : aucun outil ni script de build dans le dépôt ; les `.js` générés sont la référence exécutée.
+- Compilation CoffeeScript : aucun outil ni script de build dans le dépôt ; les `.js` générés sont la référence exécutée. `launch.coffee` et `launch.js` sont donc modifiés à la main en parallèle (le branding y a été branché des deux côtés).
 
 ### Zones legacy à risque
 - **Espace de noms global `bkcore`** : tout s'exécute via variables globales et un ordre de chargement strict dans `index.html`.
@@ -88,27 +103,28 @@ Les numéros de ligne renvoient aux fichiers tels qu'ils sont actuellement.
 - **Réglage de difficulté** appliqué par mutation directe de propriétés de `ShipControls` (`HexGL.tweakShipControls`, appelé depuis `Cityscape.js:435`).
 - **Chemins de packaging obsolètes** (voir §6).
 - Un reliquat de verrouillage de domaine : `this.a = window.location.href` (HexGL.js:20) et un test commenté `//if(this.a[15] == "o")` autour de `raf()` (HexGL.js:105).
+- **Dépendance de `launch.js` à `branding.js`** : `launch.js` lit `window.HEXGL_BRANDING` sans repli ; si `branding.js` n'est pas chargé avant, `launch.js` lève une `TypeError` et le menu ne se construit pas. Sans `branding.js`, les variables `--brand-*` n'existent pas non plus et les couleurs de l'accueil ne sont pas définies. `HEXGL_BRANDING` est un global hors de l'espace de noms `bkcore`, car il est chargé avant celui-ci.
+- **Contrat implicite entre `branding.js`, `launch.js` et `index.html`** : l'ordre et le nombre des valeurs de `menu.options` correspondent aux indices utilisés par `launch.js` (4 valeurs pour `controlType` et `quality`, 2 pour `hud` et `godmode` ; `controlType` choisit aussi l'image `help-<n>.png`). Les identifiants de `ids` correspondent à ceux de `index.html`.
 - Licences hétérogènes : README « MIT » ; en-têtes des fichiers `bkcore/hexgl/*` « Creative Commons Attribution-NonCommercial 3.0 » ; `RenderManager.js` « MIT ».
 
 ## 5. Fonctions et modules testables automatiquement
 
 ### Déjà couverts par QUnit (`formation/tests/browser-tests.js`)
-Seul `bkcore.coffee/Utils.js` est chargé par `formation/tests/index.html`. 4 tests :
-- `Utils.updateClass` (ajout, suppression de classe),
-- `Utils.getOffsetTop` (objets simulés parent/enfant),
-- `Utils.getURLParameter` (dépend du paramètre `hexgl_poc=ok` que la page ajoute elle-même par redirection).
+`formation/tests/index.html` charge `bkcore.coffee/Utils.js`, `bkcore.coffee/Timer.js`, `bkcore/hexgl/HexGL.js` et `branding.js`. `browser-tests.js` contient 21 tests (94 assertions mesurées après l'ajout du branding), répartis en modules :
+- `Utils` : `updateClass` (ajout, suppression, identifiant inexistant), `getOffsetTop` (objets simulés parent/enfant), `getURLParameter` (dépend du paramètre `hexgl_poc=ok` que la page ajoute elle-même par redirection), `isTouchDevice` ;
+- `Timer` : `zfill`, `msToTime`, `msToTimeString`, état initial, `start`/`update`/`pause` avec horloge simulée ;
+- `HexGL.prototype.tweakShipControls` sur un faux contexte ;
+- `branding` (7 tests) : structure de la configuration (textes non vides, six couleurs `#RRGGBB`, options du menu 4/4/2/2), `applyPalette`, `applyContent` sur un DOM de test, classe de repli quand le logo ne se charge pas. Aucun test ne fige de valeur de marque ; le test de repli attend 500 ms.
 
 L'exécution `ci-chrome.bat` retourne `STATUT=TESTS_REUSSIS CODE=0`. Le statut « pass » exige `count >= 4` (browser-tests.js:19).
 
 ### Candidats testables sans WebGL (observés, non testés aujourd'hui)
 | Cible | Pourquoi c'est testable |
 |---|---|
-| `bkcore.Timer` (`msToTime`, `msToTimeString`, `zfill`, `start/pause/update`) | Fonctions pures ou dépendant seulement de `Date`. Fichier déjà compilé dans `bkcore.coffee/Timer.js`. |
 | `bkcore.Utils.isTouchDevice`, `scrollTo`, `request` | Dépendent de `window`/`navigator`/`XMLHttpRequest`, simulables. |
 | `bkcore.Utils.createNormalMaterial`, `projectOnScreen` | Requièrent `THREE` et `bkcore.threejs.Shaders` chargés ; pas de contexte WebGL pour construire le matériau. |
 | `bkcore.hexgl.RaceData` (`tick`, `export`, `import`, `reset`, `applyInterpolated`) | Nécessite `THREE.Vector3/Quaternion` et un `shipControls` factice (`getPosition`, `getQuaternion`, `teleport`). |
 | `bkcore.hexgl.Gameplay` (`start`, `update`, `end`, `checkPoint`, modes) | Avec `hud: null`, un `shipControls`, un `analyser` et un `track` factices ; la machine à états ne dépend que de `bkcore.Timer`. |
-| `bkcore.hexgl.HexGL.prototype.tweakShipControls` | Applique deux tables de constantes (difficulté 0 et 1) sur un objet ; invoquable sur un faux `this`. |
 | `bkcore.ImageData` (`bkcore.coffee/ImageData.js`) | Lecture de pixels depuis un canvas 2D (non lu en détail lors de l'exploration). |
 
 ### Difficilement testables automatiquement
@@ -138,6 +154,7 @@ Constats issus de la lecture du code ; les cas « atteignable ? » précisent s'
 - `package.zip` (3,1 Mo, committé) : contenu non inspecté (outil `unzip` absent de l'environnement d'exploration).
 - `index.html` : `<link rel="icon">` pointe vers `http://hexgl.bkcore.com/favicon.png` (externe), alors que `favicon.png` est présent à la racine.
 - `README.md` : commande `python -m SimpleHTTPServer` (Python 2) et URL `git://github.com/...`.
+- `cache.appcache`, `manifest.webapp` et `package.zip` ne référencent ni `branding.js` ni `css/logo-vendretigre.png`.
 
 ### Dettes et dépôt
 - Fichiers dupliqués ou parasites : `textures/particles/cloud - Copie.png`, `textures/particles/spark - Copie.png` (suffixe « Copie » d'un système en français).
@@ -146,4 +163,6 @@ Constats issus de la lecture du code ; les cas « atteignable ? » précisent s'
 - `bkcore/threejs/Particles.js` et `bkcore.coffee/threejs/Particles.js` coexistent avec des contenus différents (191 vs 210 lignes) ; `index.html` charge celui de `bkcore/threejs/`.
 - `Utils.URLParameters` est mis en cache de façon statique (`getURLParameter`) : le premier appel fige les paramètres de l'URL.
 - `index.html` : la ligne « Technologies » des crédits cite LeapMotion et CoffeeScript ; le jeu embarque aussi Analytics (voir §4).
-- Tests : `formation/tests/index.html` ne charge que `Utils.js` ; `HexGL/.gitignore` contient `.DS_Store` et `/HexGL/formation/tests/rapport_erreur.html` ; ce second motif commence par `/HexGL/`, donc relatif à la racine du dépôt git (le dossier parent de `HexGL/`).
+- Logo en double : `formation/identite/logo.png` et `css/logo-vendretigre.png` (copie identique, environ 1,1 Mo chacun) ; `css/title.png` et `css/bg.jpg` ne sont plus référencés.
+- `css/multi.css` : `html, body` a le fond `--brand-noir-profond` (blanc auparavant), ce qui est global à la page et non limité à l'accueil. `#title` utilise `mix-blend-mode: lighten` pour fondre dans le fond le noir pur du logo (PNG opaque).
+- Tests : `HexGL/.gitignore` contient `.DS_Store` et `/HexGL/formation/tests/rapport_erreur.html` ; ce second motif commence par `/HexGL/`, donc relatif à la racine du dépôt git (le dossier parent de `HexGL/`).

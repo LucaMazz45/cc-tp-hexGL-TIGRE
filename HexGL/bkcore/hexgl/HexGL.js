@@ -55,7 +55,7 @@ bkcore.hexgl.HexGL = function(opts)
 	this.materials = {};
 	this.components = {};
 	this.extras = {
-		vignetteColor: new THREE.Color(bkcore.hexgl.Palette.violet),
+		vignetteColor: new THREE.Color(bkcore.hexgl.Palette.orTigre),
 		bloom: null,
 		fxaa: null
 	};
@@ -284,7 +284,7 @@ bkcore.hexgl.HexGL.prototype.initRenderer = function()
 {
 	var renderer = new THREE.WebGLRenderer({
 		antialias: false,
-		clearColor: bkcore.hexgl.Palette.black
+		clearColor: bkcore.hexgl.Palette.noirProfond
 	});
 
 	// desktop + quality mid or high

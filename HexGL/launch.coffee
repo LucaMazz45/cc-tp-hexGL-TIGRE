@@ -34,14 +34,18 @@ init = (controlType, quality, hud, godmode) ->
 
 u = bkcore.Utils.getURLParameter
 
+# Branding (nom, message, logo, libelles du menu) : voir branding.js
+B = window.HEXGL_BRANDING
+B.applyContent document
+
 defaultControls = if bkcore.Utils.isTouchDevice() then 1 else 0
 
+o = B.menu.options
 s = [
-  ['controlType', ['KEYBOARD', 'TOUCH', 'LEAP MOTION CONTROLLER',
-    'GAMEPAD'], defaultControls, defaultControls, 'Controls: ']
-  ['quality', ['LOW', 'MID', 'HIGH', 'VERY HIGH'], 3, 3, 'Quality: ']
-  ['hud', ['OFF', 'ON'], 1, 1, 'HUD: ']
-  ['godmode', ['OFF', 'ON'], 0, 1, 'Godmode: ']
+  ['controlType', o.controlType.values, defaultControls, defaultControls, o.controlType.prefix]
+  ['quality', o.quality.values, 3, 3, o.quality.prefix]
+  ['hud', o.hud.values, 1, 1, o.hud.prefix]
+  ['godmode', o.godmode.values, 0, 1, o.godmode.prefix]
 ]
 
 for a in s
@@ -75,7 +79,7 @@ hasWebGL = ->
 
 if not hasWebGL()
   getWebGL = $('start')
-  getWebGL.innerHTML = 'WebGL is not supported!'
+  getWebGL.innerHTML = B.errors.webgl
   getWebGL.onclick = ->
     window.location.href = 'http://get.webgl.org/'
 else

@@ -40,16 +40,6 @@
   100% { transform: translateY(5px) }
 }
 
-:root {
-  /* ACME palette (charte v1.0) - JS counterpart: bkcore/hexgl/Palette.js */
-  --acme-black: #08090D;
-  --acme-violet: #7628FF;
-  --acme-blue: #315BFF;
-  --acme-cyan: #00C4E8;
-  --acme-white: #FFFFFF;
-  --acme-grey: #E6E8EE;
-}
-
 * {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -62,7 +52,7 @@
 html, body {
   overflow: hidden;
   font-family: 'BebasNeueRegular', arial, sans-serif;
-  background: white;
+  background: var(--brand-noir-profond);
 }
 
 #global {
@@ -72,14 +62,9 @@ html, body {
   bottom: 0;
   left: 0;
   z-index: 0;
-  background: url('bg.jpg') no-repeat center center fixed;
+  background: var(--brand-noir-profond);
   overflow: hidden;
   text-align: center;
-  -moz-background-size: cover;
-  -webkit-background-size: cover;
-  -ms-background-size: cover;
-  -o-background-size: cover;
-  background-size: cover;
   -webkit-transform: translateZ(0);
   -moz-transform: translateZ(0);
   -o-transform: translateZ(0);
@@ -97,7 +82,9 @@ html, body {
   bottom: 5%;
   left: 0;
   z-index: 1;
-  background: url('title.png') no-repeat center top;
+  background: no-repeat center top; /* image du logo posee par branding.js */
+  /* Le fichier du logo est opaque (fond noir pur) : le noir se fond dans le fond de la charte, sans toucher au logo. */
+  mix-blend-mode: lighten;
   -moz-background-size: auto 50%;
   -webkit-background-size: auto 50%;
   -ms-background-size: auto 50%;
@@ -111,6 +98,54 @@ html, body {
   -moz-animation: anim 3s ease-in-out infinite;
   -o-animation: anim 3s ease-in-out infinite;
   animation: anim 3s ease-in-out infinite;
+}
+
+#brandtext {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  text-align: center;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+#brand-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  border: 0;
+  white-space: nowrap;
+}
+
+/* Repli (logo absent) : le nom s'affiche au-dessus du message, sans le pousser sous le menu. */
+#brand-name.brand-name-fallback {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  font-size: 4em;
+  font-weight: normal;
+  color: var(--brand-ivoire);
+  text-shadow: 0 0 12px var(--brand-or-tigre);
+}
+
+#brand-welcome {
+  margin: 0;
+  font-size: 2.4em;
+  letter-spacing: 0.08em;
+  color: var(--brand-ivoire);
+  text-shadow: 0 0 12px var(--brand-or-tigre);
 }
 
 #menucontainer {
@@ -132,63 +167,59 @@ html, body {
   font-size: 2em;
   font-family: 'BebasNeueRegular', arial, sans-serif;
   text-transform: uppercase;
-  color: #4190bb;
+  color: var(--brand-ivoire);
 }
 
 #menu div {
   padding: 0.1em 0 0 0;
   margin: 0 0;
   cursor: pointer;
-  -moz-text-shadow: 0 0 10px rgb(255,255,255);
-  -webkit-text-shadow: 0 0 10px rgb(255,255,255);
-  text-shadow: 0 0 10px rgb(255,255,255);
+  text-shadow: 0 0 10px var(--brand-or-tigre);
   -webkit-transform-origin-y: 50%;
   -webkit-transition: -webkit-transform 0.2s;
   -webkit-transform: translateZ(0px) scaleY(0.8);
   transform-origin-y: 50%;
   transition: transform 0.2s ease;
   transform: translateZ(0px) scaleY(0.8);
-  background: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/Pgo8c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDEgMSIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJncmFkLXVjZ2ctZ2VuZXJhdGVkIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMCUiPgogICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8c3RvcCBvZmZzZXQ9IjQwJSIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwLjUiLz4KICAgIDxzdG9wIG9mZnNldD0iNjAlIiBzdG9wLWNvbG9yPSIjZmZmZmZmIiBzdG9wLW9wYWNpdHk9IjAuNSIvPgogICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjZmZmZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4KICA8L2xpbmVhckdyYWRpZW50PgogIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9InVybCgjZ3JhZC11Y2dnLWdlbmVyYXRlZCkiIC8+Cjwvc3ZnPg==);
-  background: -moz-linear-gradient(left, rgba(255,255,255,0) 0%, rgba(255,255,255,0.5) 40%, rgba(255,255,255,0.5) 60%, rgba(255,255,255,0) 100%); /* FF3.6+ */
-  background: -webkit-gradient(linear, left top, right top, color-stop(0%,rgba(255,255,255,0)), color-stop(40%,rgba(255,255,255,0.5)), color-stop(60%,rgba(255,255,255,0.5)), color-stop(100%,rgba(255,255,255,0))); /* Chrome,Safari4+ */
-  background: -webkit-linear-gradient(left, rgba(255,255,255,0) 0%,rgba(255,255,255,0.5) 40%,rgba(255,255,255,0.5) 60%,rgba(255,255,255,0) 100%); /* Chrome10+,Safari5.1+ */
-  background: -o-linear-gradient(left, rgba(255,255,255,0) 0%,rgba(255,255,255,0.5) 40%,rgba(255,255,255,0.5) 60%,rgba(255,255,255,0) 100%); /* Opera 11.10+ */
-  background: -ms-linear-gradient(left, rgba(255,255,255,0) 0%,rgba(255,255,255,0.5) 40%,rgba(255,255,255,0.5) 60%,rgba(255,255,255,0) 100%); /* IE10+ */
-  background: linear-gradient(to right, rgba(255,255,255,0) 0%,rgba(255,255,255,0.5) 40%,rgba(255,255,255,0.5) 60%,rgba(255,255,255,0) 100%); /* W3C */
+  background: linear-gradient(to right, transparent 0%, var(--brand-charbon) 40%, var(--brand-charbon) 60%, transparent 100%);
 }
 
 #menu div:hover {
-  color: #f66439;
+  color: var(--brand-or-tigre);
   -webkit-transform: scaleY(1.0);
   transform: scaleY(1.1);
 }
 
 #start {
   font-size: 1.8em;
-  color: #f66439;
 }
 
-#start:hover {
-  color: #f8854b !important;
+/* Action prioritaire : fond or tigre, texte noir ; ambre au survol. */
+#menu #start {
+  background: var(--brand-or-tigre);
+  color: var(--brand-noir-profond);
+  text-shadow: none;
 }
 
-/* ACME logo on a white card (charte: no recolor, readable background) */
-.acme-logo {
+#menu #start:hover {
+  background: var(--brand-ambre);
+  color: var(--brand-noir-profond);
+}
+
+/* Logo Vendretigre : fichier opaque (fond noir pur), fondu dans le fond sombre sans toucher au logo */
+.brand-logo {
   position: absolute;
   bottom: 5%;
   left: 50%;
   z-index: 1;
-  width: 320px;
-  max-width: 60%;
-  padding: 12px 20px;
-  box-sizing: border-box;
-  background: var(--acme-white);
-  border-radius: 16px;
+  width: 220px;
+  max-width: 50%;
+  mix-blend-mode: lighten;
   -webkit-transform: translateX(-50%);
   transform: translateX(-50%);
 }
 
-.acme-logo img {
+.brand-logo img {
   display: block;
   width: 100%;
   height: auto;
@@ -200,7 +231,7 @@ html, body {
   right: 0;
   bottom: 0;
   left: 0;
-  background: var(--acme-black);
+  background: var(--brand-noir-profond);
   vertical-align: bottom;
   text-align: center;
   padding: 20px;
@@ -221,7 +252,7 @@ html, body {
   right: 0;
   bottom: 0;
   left: 0;
-  background: var(--acme-black);
+  background: var(--brand-noir-profond);
 }
 
 #step-3 #progressbar {
@@ -231,7 +262,7 @@ html, body {
   bottom: 0;
   left: 0;
   width: 0%;
-  background: linear-gradient(to right, var(--acme-violet), var(--acme-blue));
+  background: linear-gradient(to right, var(--brand-or-tigre), var(--brand-ambre));
 }
 
 #step-5 {
@@ -240,7 +271,7 @@ html, body {
   right: 0;
   bottom: 0;
   left: 0;
-  background: var(--acme-black);
+  background: var(--brand-noir-profond);
   text-align: center;
   padding: 100px 20px;
   color: white;
@@ -249,7 +280,7 @@ html, body {
 
 #step-5 #time {
   font-size: 4em;
-  color: var(--acme-cyan)
+  color: var(--brand-ambre);
 }
 
 #leapinfo {
@@ -273,7 +304,7 @@ html, body {
   bottom: 0;
   left: 0;
   z-index: 9999;
-  background: var(--acme-black);
+  background: var(--brand-noir-profond);
   overflow-y: auto;
   text-align: center;
   color: white;
@@ -283,15 +314,15 @@ html, body {
 
 #credits h3 {
   font-size: 2em;
-  color: var(--acme-violet);
+  color: var(--brand-or-tigre);
 }
 
 #credits b {
   font-size: 1.2em;
-  color: var(--acme-grey);
+  color: var(--brand-ivoire);
 }
 
 #credits h4 {
-  color: var(--acme-cyan);
+  color: var(--brand-bronze);
   font-size: 1.2em;
 }

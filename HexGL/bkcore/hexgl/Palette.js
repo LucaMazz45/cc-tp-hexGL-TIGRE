@@ -1,17 +1,17 @@
 /*!
- * ACME palette (charte graphique interne v1.0 - 09/2026), 3D rendering side.
- * CSS counterpart: custom properties in css/multi.css (:root). Keep both in sync.
+ * Palette Vendretigre (charte graphique v1.0), cote rendu 3D.
+ * Meme valeurs que HEXGL_BRANDING.palette dans branding.js (cote CSS) : les garder synchronisees.
  */
 
 var bkcore = bkcore || {};
 bkcore.hexgl = bkcore.hexgl || {};
 
 bkcore.hexgl.Palette = {
-	black: 0x08090d,   // main background
-	violet: 0x7628ff,  // brand accent
-	blue: 0x315bff,    // digital accent
-	cyan: 0x00c4e8,    // secondary accent
-	white: 0xffffff,
-	grey: 0xe6e8ee,    // secondary surfaces
-	damage: 0x992020   // functional low-shield warning, intentionally outside the palette
+	noirProfond: 0x080706, // fond principal
+	charbon: 0x17120d,     // surfaces secondaires
+	orTigre: 0xd99020,     // accent principal
+	ambre: 0xffae24,       // accent ponctuel
+	ivoire: 0xf3e9d7,      // textes forts
+	bronze: 0xa99b86,      // textes secondaires
+	damage: 0x992020       // alerte fonctionnelle (bouclier bas), volontairement hors palette
 };

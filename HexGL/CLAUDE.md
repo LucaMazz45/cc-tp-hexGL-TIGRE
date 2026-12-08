@@ -12,7 +12,7 @@ Jeu de course WebGL statique (JS global, pas de build, pas de `package.json`). V
 
 ## Captures de référence
 - `formation/tests/captures/reference-ecran-accueil.png` (menu) et `reference-jeu-en-cours.png` (jeu en cours), 1280x720, Chrome headless, `?quality=0`.
-- Elles montrent le branding d'origine HexGL ; elles sont attendues différentes après la personnalisation ACME (logo, couleurs, textes).
+- Elles montrent le branding d'origine HexGL ; elles sont attendues différentes après la personnalisation Vendretigre (logo, couleurs, textes).
 - Régénération : skill `/run-hexgl` (`node .claude/skills/run-hexgl/driver.mjs start`, `smoke <dossier>`, `stop`, depuis `HexGL/`).
 
 ## Contraintes du projet
