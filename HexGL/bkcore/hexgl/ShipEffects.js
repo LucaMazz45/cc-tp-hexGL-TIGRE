@@ -41,7 +41,7 @@ bkcore.hexgl.ShipEffects = function(opts)
 			{
 				randomness: new THREE.Vector3(0.4,0.4,0.4),
 				tint: 0xffffff,
-				color: 0xffc000,
+				color: bkcore.hexgl.Palette.cyan,
 				color2: 0xffffff,
 				texture: opts.textureSpark,
 				size: 2,
@@ -70,7 +70,7 @@ bkcore.hexgl.ShipEffects = function(opts)
 			{
 				randomness: new THREE.Vector3(0.4,0.4,0.4),
 				tint: 0xffffff,
-				color: 0xffc000,
+				color: bkcore.hexgl.Palette.cyan,
 				color2: 0xffffff,
 				texture: opts.textureSpark,
 				size: 2,

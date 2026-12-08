@@ -12,6 +12,7 @@ css/BebasNeue-webfont.woff
 css/mobile-controls-1.jpg
 css/mobile.jpg
 css/touchcontroller.css
+css/acme-logo.png
 libs/Three.dev.js
 libs/ShaderExtras.js
 libs/postprocessing/EffectComposer.js
@@ -31,6 +32,7 @@ bkcore/threejs/RenderManager.js
 bkcore/threejs/Shaders.js
 bkcore/threejs/Particles.js
 bkcore/threejs/Loader.js
+bkcore/hexgl/Palette.js
 bkcore/hexgl/HUD.js
 bkcore/hexgl/RaceData.js
 bkcore/hexgl/ShipControls.js

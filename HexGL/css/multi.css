@@ -40,6 +40,16 @@
   100% { transform: translateY(5px) }
 }
 
+:root {
+  /* ACME palette (charte v1.0) - JS counterpart: bkcore/hexgl/Palette.js */
+  --acme-black: #08090D;
+  --acme-violet: #7628FF;
+  --acme-blue: #315BFF;
+  --acme-cyan: #00C4E8;
+  --acme-white: #FFFFFF;
+  --acme-grey: #E6E8EE;
+}
+
 * {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -162,13 +172,35 @@ html, body {
   color: #f8854b !important;
 }
 
+/* ACME logo on a white card (charte: no recolor, readable background) */
+.acme-logo {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  z-index: 1;
+  width: 320px;
+  max-width: 60%;
+  padding: 12px 20px;
+  box-sizing: border-box;
+  background: var(--acme-white);
+  border-radius: 16px;
+  -webkit-transform: translateX(-50%);
+  transform: translateX(-50%);
+}
+
+.acme-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 #step-2 {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
   left: 0;
-  background: black;
+  background: var(--acme-black);
   vertical-align: bottom;
   text-align: center;
   padding: 20px;
@@ -189,7 +221,7 @@ html, body {
   right: 0;
   bottom: 0;
   left: 0;
-  background: black;
+  background: var(--acme-black);
 }
 
 #step-3 #progressbar {
@@ -199,7 +231,7 @@ html, body {
   bottom: 0;
   left: 0;
   width: 0%;
-  background: white;
+  background: linear-gradient(to right, var(--acme-violet), var(--acme-blue));
 }
 
 #step-5 {
@@ -208,7 +240,7 @@ html, body {
   right: 0;
   bottom: 0;
   left: 0;
-  background: black;
+  background: var(--acme-black);
   text-align: center;
   padding: 100px 20px;
   color: white;
@@ -216,7 +248,8 @@ html, body {
 }
 
 #step-5 #time {
-  font-size: 4em
+  font-size: 4em;
+  color: var(--acme-cyan)
 }
 
 #leapinfo {
@@ -240,7 +273,7 @@ html, body {
   bottom: 0;
   left: 0;
   z-index: 9999;
-  background: black;
+  background: var(--acme-black);
   overflow-y: auto;
   text-align: center;
   color: white;
@@ -250,15 +283,15 @@ html, body {
 
 #credits h3 {
   font-size: 2em;
-  color: #666;
+  color: var(--acme-violet);
 }
 
 #credits b {
   font-size: 1.2em;
-  color: #bbb;
+  color: var(--acme-grey);
 }
 
 #credits h4 {
-  color: #555;
+  color: var(--acme-cyan);
   font-size: 1.2em;
 }
