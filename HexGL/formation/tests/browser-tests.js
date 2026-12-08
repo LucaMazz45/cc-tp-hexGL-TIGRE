@@ -176,4 +176,88 @@
       assert.true(appliquer(0, false).shieldDamage > 0);
     });
   });
+
+  // Branding : on teste la structure et le comportement, jamais les valeurs de marque (logo, couleurs, textes).
+  const B = window.HEXGL_BRANDING;
+  QUnit.module("HexGL — branding (structure de la configuration)", function () {
+    function nonVide(v) { return typeof v === "string" && v.trim().length > 0; }
+    QUnit.test("la configuration expose les textes et le logo attendus, non vides", function (assert) {
+      assert.ok(B, "branding.js chargé");
+      assert.true(nonVide(B.name), "name");
+      assert.true(nonVide(B.welcomeMessage), "welcomeMessage");
+      assert.true(nonVide(B.logo.src), "logo.src");
+      assert.true(nonVide(B.logo.alt), "logo.alt");
+      assert.true(nonVide(B.menu.start), "menu.start");
+      assert.true(nonVide(B.menu.credits), "menu.credits");
+      assert.true(nonVide(B.errors.webgl), "errors.webgl");
+    });
+    QUnit.test("la palette contient six couleurs au format #RRGGBB", function (assert) {
+      assert.ok(B, "branding.js chargé");
+      const cles = Object.keys(B.palette);
+      assert.strictEqual(cles.length, 6);
+      cles.forEach(function (cle) {
+        assert.true(/^#[0-9A-Fa-f]{6}$/.test(B.palette[cle]), cle + " est un #RRGGBB");
+      });
+    });
+    QUnit.test("les options du menu gardent les clés et le nombre de valeurs attendus par launch.js", function (assert) {
+      assert.ok(B, "branding.js chargé");
+      const attendu = { controlType: 4, quality: 4, hud: 2, godmode: 2 };
+      assert.deepEqual(Object.keys(B.menu.options).sort(), Object.keys(attendu).sort());
+      Object.keys(attendu).forEach(function (cle) {
+        const o = B.menu.options[cle];
+        assert.true(nonVide(o.prefix), cle + " : préfixe non vide");
+        assert.strictEqual(o.values.length, attendu[cle], cle + " : nombre de valeurs");
+        assert.true(o.values.every(nonVide), cle + " : valeurs non vides");
+      });
+    });
+  });
+
+  QUnit.module("HexGL — branding (application sur le DOM)", function () {
+    function fixture() {
+      const f = document.getElementById("qunit-fixture");
+      const ids = B.ids;
+      ["title", "name", "welcome", "start", "credits"].forEach(function (k) {
+        const e = document.createElement("div");
+        e.id = ids[k];
+        f.appendChild(e);
+      });
+      return f;
+    }
+    QUnit.test("applyPalette pose une variable CSS par couleur de la palette", function (assert) {
+      assert.ok(B, "branding.js chargé");
+      const racine = document.createElement("div");
+      B.applyPalette(racine);
+      Object.keys(B.palette).forEach(function (cle) {
+        const nomVar = "--brand-" + cle.replace(/([A-Z])/g, function (m) { return "-" + m.toLowerCase(); });
+        assert.strictEqual(racine.style.getPropertyValue(nomVar), B.palette[cle], nomVar);
+      });
+    });
+    QUnit.test("applyContent remplit le DOM avec les valeurs de la configuration", function (assert) {
+      assert.ok(B, "branding.js chargé");
+      fixture();
+      B.applyContent(document, { logoSrc: "../../css/logo-vendretigre.png" });
+      assert.strictEqual(document.getElementById(B.ids.name).textContent, B.name);
+      assert.strictEqual(document.getElementById(B.ids.welcome).textContent, B.welcomeMessage);
+      assert.strictEqual(document.getElementById(B.ids.start).textContent, B.menu.start);
+      assert.strictEqual(document.getElementById(B.ids.credits).textContent, B.menu.credits);
+      assert.true(document.getElementById(B.ids.title).style.backgroundImage.indexOf("logo-vendretigre.png") !== -1);
+    });
+    QUnit.test("applyContent tolère l'absence des éléments de l'accueil", function (assert) {
+      assert.ok(B, "branding.js chargé");
+      B.applyContent(document, { logoSrc: "../../css/logo-vendretigre.png" });
+      assert.true(true, "aucune exception");
+    });
+    QUnit.test("le nom reçoit la classe de repli quand le logo ne se charge pas", function (assert) {
+      assert.ok(B, "branding.js chargé");
+      const done = assert.async();
+      fixture();
+      B.applyContent(document, { logoSrc: "../../css/logo-qui-n-existe-pas.png" });
+      const nom = document.getElementById(B.ids.name);
+      assert.false(nom.classList.contains(B.fallbackClass), "pas de repli avant l'échec");
+      setTimeout(function () {
+        assert.true(nom.classList.contains(B.fallbackClass), "repli après l'échec");
+        done();
+      }, 500);
+    });
+  });
 })();

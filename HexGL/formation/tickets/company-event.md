@@ -1,9 +1,9 @@
 # Ticket — Personnalisation événementielle HexGL
 
-ACME souhaite utiliser HexGL lors d'un événement d'entreprise.
+Vendretige souhaite utiliser HexGL lors d'un événement d'entreprise.
 
 Adapter l'écran d'accueil afin qu'il respecte l'identité visuelle fournie :
-- logo ACME
+- logo Vendretigre
 - couleurs de la charte
 - nom de l'entreprise
 - message d'accueil
@@ -11,5 +11,5 @@ Adapter l'écran d'accueil afin qu'il respecte l'identité visuelle fournie :
 Le gameplay doit rester inchangé.
 
 Documents fournis :
-- charte_graphique_acme.pdf
+- charte_graphique_Vendretigre.pdf
 - logo.png
